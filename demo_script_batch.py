@@ -61,8 +61,9 @@ from glob import glob
 from imageio import imread
 dir = args.target_folder
 folders = os.listdir(dir)
+#import pdb; pdb.set_trace()
 for folder in folders:
-	print("Folder: ", folder)
+	#print("Folder: ", folder)
 	subfolders = os.listdir(os.path.join(dir, folder))
 	rgb_arr = []
 	masks_arr = []
@@ -111,8 +112,8 @@ for folder in folders:
 		#batched_mask = np.array(masks_arr)
 	batched_im = torch.cat(rgb_arr, 0)
 	batched_mask = torch.cat(masks_arr, 0)
-	print("BATCHED IM SHAPE!!!!!!!!!!! ", batched_im.shape)
-	print("BATCHED MASK SHAPE!!!!!!!!!!!! ", batched_mask.shape)
+	#print("BATCHED IM SHAPE!!!!!!!!!!! ", batched_im.shape)
+	#print("BATCHED MASK SHAPE!!!!!!!!!!!! ", batched_mask.shape)
 
 	data = {'images':torch.tensor(batched_im), 'masks':torch.tensor(batched_mask)}
 	# add batch dimension
@@ -127,7 +128,7 @@ for folder in folders:
 	cond_in = {'hand_images':masked_normalized,'mask':norm_mask}
 	# embed to  latent space
 	cond = model.cond_stage_model(cond_in)
-	print("COND SHAPE!!!!!!!!!! ", cond.shape)
+	#print("COND SHAPE!!!!!!!!!! ", cond.shape)
 	# denoise predictions
 	if args.profiler:
 		with profile(activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA], record_shapes=True, with_stack=True) as prof:
@@ -144,9 +145,9 @@ for folder in folders:
 	# ddim_samples = model(cond)
 	# lift from latent to pixel space
 	decoded = model.first_stage_model.decode(ddim_samples)
-	print("DECODED SHAPE!!!!!!! ", decoded.shape)
+	#print("DECODED SHAPE!!!!!!! ", decoded.shape)
 	rgb = to_channel_last(((decoded + 1) * 128).cpu().numpy())
-	print("RGB SHAPE!!!!!! ", rgb.shape)
+	#print("RGB SHAPE!!!!!! ", rgb.shape)
 	rgb = np.clip(rgb, 0, 255).astype(np.uint8)
 
 	# copy over gt from unmasked region
